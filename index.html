@@ -879,7 +879,7 @@ button.v39open{cursor:pointer}button.v39open:hover{background:var(--soft)}
 <div id="modal" hidden><div class="card" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="v40View" hidden role="dialog" aria-modal="true" aria-label="문서용 사진"><img alt="문서용 사진"><div class="cap"></div><div class="row"><button type="button" data-v40v="cam">다시 촬영</button><button type="button" data-v40v="pick">앨범에서 바꾸기</button><button type="button" data-v40v="other" hidden>전회 사진 보기</button><button type="button" class="dg" data-v40v="del">금회 사진 빼기</button><button type="button" data-v40v="close">닫기</button></div></div><!--V40-DPH-->
-<input type="file" id="v40Cam" accept="image/*" capture="environment" hidden><input type="file" id="v40Pick" accept="image/*" hidden><input type="file" id="v40Imp" accept="image/*" multiple hidden><input type="file" id="v40Dir" webkitdirectory multiple hidden>
+<input type="file" id="v40Cam" accept="image/*" capture="environment" hidden><input type="file" id="v40Pick" accept="image/*" hidden><input type="file" id="v40Imp" accept="image/*" multiple hidden><input type="file" id="v40Dir" webkitdirectory multiple hidden><input type="file" id="v40cDir" webkitdirectory multiple hidden><input type="file" id="v40cPick" accept="image/*,.xlsm,.xlsx" multiple hidden><!--V40C-ALBUM-->
 <div id="v39Home" hidden role="dialog" aria-modal="true" aria-label="과업 목록"><div class="v39wrap"><!--V39-HOME-->
   <header class="v39hd"><h2>과업 목록</h2><span class="sp"></span><button type="button" class="tbtn" data-v39="restore">백업 불러오기</button><button type="button" class="tbtn" data-v39="back" id="v39Back">돌아가기</button></header>
   <div class="v39bar"><input class="in" id="v39Q" type="search" placeholder="학교나 건물 이름으로 찾기" aria-label="과업 찾기" autocomplete="off"><button type="button" class="btn primary" data-v39="new">과업 만들기</button></div>
@@ -2095,8 +2095,9 @@ function v31Go(did,defId){const f=F(),d=f&&f.drawings.find(x=>x.id===did);if(!d)
 document.addEventListener('click',e=>{const p=$('#v31Pop');if(p&&e.target===p)p.hidden=true;}); // 검사 화면 바깥(어두운 곳)을 누르면 닫힘
 /*V31-END*/
 /*V35-START: 화면 정리(V35-UI는 스타일만), 바로 저장(V35-SAVE), Esc(V35-ESC), 업데이트 안내(V35-NEWS), 파일 끌어다 놓기(V35-DROP). 저장 값은 바뀌지 않는다*/
-const V35={dirty:false},V35_VER='v40b'; /*V40B: 버전 표시*/
+const V35={dirty:false},V35_VER='v40c'; /*V40C: 버전 표시*/
 const V35_NEWS=[
+ {v:'v40c',d:'2026-12-01',items:['엑셀이 들어 있는 건물 폴더를 넣으면 엑셀 사진첩 시트에 적힌 파일 이름·차례·내용대로 부위별 사진과 체크리스트 사진을 가져와요','문서 작성 > 보고서 출력에 \"폴더째 가져오기 (엑셀 + 사진)\" 단추가 생겼어요. 전회 엑셀이면 전회 사진과 전회 내용으로 들어가요','부위별 현황의 전회·금회 사진 가져오기와 과업 만들기의 건물 폴더도 같은 방식으로 읽어요']},
  {v:'v40b',d:'2026-12-01',items:['체크리스트 사진마다 내용을 적는 칸이 생겼어요. 보고서에서 사진 아래 글이 돼요. 비우면 무엇이 들어가는지 흐린 글로 보여요','전회 보고서의 사진 내용이 금회 사진 아래에 들어가던 것을 고쳤어요','다음 회차를 시작하면 적은 내용은 \"전회 내용\"으로 넘어가고, 한 번 눌러 다시 넣을 수 있어요']},
  {v:'v40',d:'2026-12-01',items:['문서 작성에 \"부위별 현황\" 탭이 생겼어요. 현장에서 찍고 내용을 적으면 보고서의 부위별 사진에 그대로 들어가요','체크리스트 줄마다 사진 1·사진 2를 넣어요. 전회 사진은 흐리게 보이고, 금회 사진을 넣으면 보고서에는 금회 사진이 들어가요','다음 회차를 시작하면 금회 사진이 전회 사진으로 넘어가요. 전회 건물 폴더에서 가져올 수도 있어요','문서용 사진도 백업에 들어가요']},
  {v:'v39b',d:'2026-11-24',items:['과업 목록을 학교 단위로 묶었어요. 학교·연도·시기·구분이 같은 건물이 한 과업 아래에 모여요','과업 줄의 \"건물 추가\"를 누르면 학교와 회차가 채워진 만들기 창이 열려요','\"과업 삭제\"는 그 과업의 건물을 모두 지운 과업으로 옮겨요. 건물마다 되살릴 수 있어요']},
@@ -2576,7 +2577,7 @@ function v38FromXl(f,u8){if(typeof XLSX==='undefined'||!f||!u8)return 0;
     x.dd=[33,34,35,36,37].map(r=>v38s(P('C'+r)));x.ddEtc=v38s(P('C38'));x.ddLedger=v38s(P('C39'));x.ddFms=v38s(P('C40'));
     x.rep=[43,44,45].map(r=>v38s(P('D'+r)));x.rep2=[47,48,49].map(r=>v38s(P('D'+r)));}
   if(find('사진첩')){x.ckCap={};x.partFiles=[];x.mapFiles=[];
-    for(let r=5;r<=60;r++){const n=v38Num(A('B'+r)),c=v38s(A('D'+r));if(n!=null&&c)x.ckCap[String(n)]=c;const pf=v38s(A('F'+r));if(pf)x.partFiles.push(pf);const mf=v38s(A('K'+r));if(mf)x.mapFiles.push(mf);}}
+    for(let r=5;r<=60;r++){const n=v38Num(A('B'+r)),c=v38s(A('D'+r));if(n!=null&&c)x.ckCap[String(n)]=c;const pf=v38s(A('F'+r));if(pf)x.partFiles.push(pf);const mf=v38s(A('K'+r));if(mf)x.mapFiles.push(mf);}x.album=v40AlbumOf(A);} /*V40C-ALBUM*/
   if(find('결함데이터')){put('ptag',G('N2'));}
   const rp=v38Rp(f,true);rp.xl=x;return Object.keys(x).length;}
 function v38TechOf(f){const rp=v38Rp(f);if(Array.isArray(rp.tech))return {rows:rp.tech,src:'own'};const x=rp.xl||{};if(x.tech&&x.tech.length)return {rows:x.tech,src:'xl'};const q=rp.xp||{};if(q.tech&&q.tech.length)return {rows:q.tech,src:'xp'}; /*V38C*/const p=v38Pv(f);if(p.tech&&p.tech.length)return {rows:p.tech,src:'pv'};return {rows:[],src:''};}
@@ -2585,7 +2586,7 @@ function v38XlAsPrev(c){const x={from:'prev',seq:v38s(c.seq),hint:{}},d0=v38D(c.
   for(const k of ['school','building','addr','area','up','down','use','cat','struct','fclass','anc','fid','builtd','contract','joint','sumLab','seis','seisOp','brick','dd','ddEtc','ddLedger','ddFms','rep','rep2'])if(c[k]!=null&&c[k]!=='')x[k]=c[k];
   if(c.tech&&c.tech.length)x.tech=c.tech;for(const k of ['svc','d0','d1','amt','tot'])if(c[k])x.hint[k]=c[k]; // 지난 회차의 과업 값은 참고로만
   x.p1={title:sq?`${sq[1]}년 ${sq[2]==='1'?'상반기':'하반기'} 정기안전점검`:'',date:d0&&d1?`${fd(d0)} ~ ${fd(d1)}`:'',org:(c.p1&&c.p1.org)||'',grade:me.grade||'',lines:me.lines||[]};
-  if(c.p1)x.p2=c.p1;if(me.grade)x.pgrade=me.grade;if(me.score!=null)x.pscore=me.score.toFixed(2);if(d1)x.ptag=`${d1.y}년${d1.m}월`;if(c.ckCap&&Object.keys(c.ckCap).length)x.ckCapPrev=c.ckCap; /*V40B-CKCAP*/return x;}
+  if(c.p1)x.p2=c.p1;if(me.grade)x.pgrade=me.grade;if(me.score!=null)x.pscore=me.score.toFixed(2);if(d1)x.ptag=`${d1.y}년${d1.m}월`;if(c.ckCap&&Object.keys(c.ckCap).length)x.ckCapPrev=c.ckCap; /*V40B-CKCAP*/if(c.album)x.albumPrev=c.album; /*V40C-ALBUM*/return x;}
 async function v38LoadXl(file,flip){const f=F();if(!f)return;
   try{if(file)V38.xlBuf={u8:new Uint8Array(await file.arrayBuffer()),name:file.name};const B=V38.xlBuf;if(!B)return;
     const tmp={doc:{}};let n=0;try{n=v38FromXl(tmp,B.u8);}catch(e){console.error(e);}if(!n){toast('회사 엑셀이 아니에요. 개요 시트가 있는 파일을 고르세요');return;}
@@ -2865,7 +2866,7 @@ function v38Draw(){const f=F(),b=$('#v37Body');if(!f||!b||V37.tab!=='out')return
   const curHave=al.filter(q=>q.pid||sl.cur.some(x=>x.key===q.ph.toLowerCase())).length,pvNeed=al.filter(q=>q.prev),pvHave=pvNeed.filter(q=>q.prev.pid||sl.prev.some(x=>x.key===q.prev.name.toLowerCase()||x.stem===q.prev.name.toLowerCase().replace(/\.[a-z0-9]+$/,''))).length;
   const ps=[['외관조사 사진첩 · 금회',`${curHave} / ${al.length}장`,curHave===al.length&&al.length>0,'결함에 붙인 사진'],['외관조사 사진첩 · 전회',`${pvHave} / ${pvNeed.length}장`,pvHave===pvNeed.length,'전회 자료의 사진'],
     ['층별 결함조사 위치도',sl.map.length?`${sl.map.length}장`:`앱이 그린 도면 ${f.drawings.length}장`,true,'결함조사위치도 폴더의 층 이름.jpg'],...(()=>{const n=v40N(f),ckn=new Set(n.ck.concat(sl.ck.map(q=>q.n))).size; /*V40-DPH*/
-      return [['부위별 사진',(n.part?`${n.part}장 (앱)`:`${sl.part.length}장`)+(n.partPv?` · 전회만 ${n.partPv}칸`:''),n.part>0||sl.part.length>0,n.part||n.partPv?'부위별 현황 탭':'부위별 사진 폴더'],['체크리스트 사진',(n.ck.length?`${ckn}장 (앱 ${n.ck.length}장)`:`${sl.ck.length}장`)+(n.ckPv.length?` · 전회만 ${n.ckPv.length}항목`:''),ckn>0,n.ck.length||n.ckPv.length?'체크리스트 탭':'평가항목N.jpg']];})(),
+      return [['부위별 사진',(n.part?`${n.part}장 (앱)`:`${sl.part.length}장`)+(n.partPv?` · 전회만 ${n.partPv}칸`:'')+(n.partNo?` · 내용만 ${n.partNo}칸`:''),n.part>0||sl.part.length>0,n.part||n.partPv||n.partNo?'부위별 현황 탭':'부위별 사진 폴더'],['체크리스트 사진',(n.ck.length?`${ckn}장 (앱 ${n.ck.length}장)`:`${sl.ck.length}장`)+(n.ckPv.length?` · 전회만 ${n.ckPv.length}항목`:''),ckn>0,n.ck.length||n.ckPv.length?'체크리스트 탭':'평가항목N.jpg']];})(),
     ['위치도 · 전경사진',`${sl.loc.length+sl.view.length} / 2장`,sl.loc.length+sl.view.length===2,'위치도.jpg, 전경사진.jpg'],['교육 수료증',`${sl.cert.length}장`,sl.cert.length>0,'교육수료증_….jpg'],['공정표',`${sl.sched.length}장`,sl.sched.length>0,'공정표.png'],
     ...V38_SCAN.map(([k,h])=>[h,`${sl[k].length}장`,sl[k].length>0,h+'_번호.jpg'])];
   const todo=[];if(!tp)todo.push('빈 양식을 불러오세요');else if(tp.bad&&tp.bad.length)todo.push(...tp.bad);(D.warn40||[]).forEach(w=>todo.push(w)); /*V40-DPH: 사진 알림은 값 알림보다 앞에(목록은 30건까지만 보인다)*/D.miss.forEach(m=>todo.push('값 없음: '+m));D.warn.forEach(w=>todo.push(w));ps.filter(x=>!x[2]).forEach(x=>todo.push('사진 없음: '+x[0]));
@@ -2877,8 +2878,9 @@ function v38Draw(){const f=F(),b=$('#v37Body');if(!f||!b||V37.tab!=='out')return
     <button class="btn" data-v38="tpl">${tp?'다른 양식 불러오기':'빈 양식 불러오기'}</button><input type="file" id="v38TplIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div>
   <p class="v38hint">회사의 <b>_빈워드.docx</b>를 고르세요. 이 기기에만 저장되고 백업 파일에는 들어가지 않습니다.</p>
   <div class="v38row"><div class="v38st ${rp.xl||rp.xp?'ok':'no'}" id="v38XlSt">${[rp.xl?`금회 엑셀: ${esc(rp.xlFile?rp.xlFile.name+(rp.xlFile.seq?' ('+rp.xlFile.seq+')':''):'불러오기에서 읽음')}`:'',rp.xp?`전회 엑셀: ${esc(rp.xpFile?rp.xpFile.name+(rp.xpFile.seq?' ('+rp.xpFile.seq+')':''):'')}`:''].filter(Boolean).join(' · ')||'회사 엑셀에서 가져온 값이 없어요'}</div>
-    <button class="btn" data-v38="xl">회사 엑셀에서 값 가져오기</button>${V38.xlBuf?`<button class="btn" data-v38="xlflip">${V38.xlMode==='prev'?'금회':'전회'} 엑셀로 바꿔 읽기</button>`:''}${rp.xl||rp.xp?`<button class="btn" data-v38="xlclr">엑셀 값 비우기</button>`:''}<input type="file" id="v38XlIn" accept=".xlsm,.xlsx" hidden></div><!--V38C-->
+    <button class="btn" data-v38="xl">회사 엑셀에서 값 가져오기</button><button class="btn" data-v38="xldir">폴더째 가져오기 (엑셀 + 사진)</button>${V38.xlBuf?`<button class="btn" data-v38="xlflip">${V38.xlMode==='prev'?'금회':'전회'} 엑셀로 바꿔 읽기</button>`:''}${rp.xl||rp.xp?`<button class="btn" data-v38="xlclr">엑셀 값 비우기</button>`:''}<input type="file" id="v38XlIn" accept=".xlsm,.xlsx" hidden></div><!--V38C-->
   <p class="v38hint">금회 엑셀이든 전회(전차) 엑셀이든 넣으면 회차를 보고 가립니다. 전회 엑셀이면 건물 값·기술자 명단·점검표와 전차점검 (1)(2)·전차 등급·점수를 가져오고, 용역명·점검기간·금액은 "전회: …"로만 보여 줍니다. 직접 넣은 값은 덮어쓰지 않습니다. 결함과 체크리스트는 여기서 가져오지 않습니다(작업 띠의 불러오기).</p>
+  <p class="v38hint"><b>폴더째 가져오기</b>: 엑셀이 들어 있는 건물 폴더를 고르면 엑셀 값과 함께, 엑셀 사진첩 시트에 적힌 파일 이름·차례·내용대로 부위별 사진과 체크리스트 사진을 가져옵니다. 전회 엑셀이면 전회 사진과 전회 내용으로 들어갑니다(전회 사진이 폴더에 없으면 내용만). 폴더에 전회 엑셀과 금회 엑셀이 같이 있으면 둘 다 읽고, 전회 사진은 "체크리스트 사진/전차"와 "전회차현장사진"에서 찾습니다. 폴더를 고를 수 없는 기기에서는 엑셀과 사진을 함께 고르세요.</p>${(V40.dirLog||{})[(F()||{}).id]?`<p class="v38hint" id="v40DirLog"><b>마지막 폴더째 가져오기</b><br>${V40.dirLog[F().id].map(esc).join("<br>")}</p>`:""}<!--V40C-ALBUM-->
   <h4>2. 보고서에 들어갈 값</h4>
   <div class="v34key"><span><i class="in"></i>직접 넣은 값</span><span><i class="au"></i>가져온 값 (칸을 고치면 직접 넣은 값이 됩니다)</span></div>
   <div class="v34wrap"><table class="v34t v38t"><tbody>
@@ -4519,11 +4521,12 @@ function v40Ids(f){const out=[];for(const o of v40All(f)){if(o.pid)out.push(o.pi
 function v40Tidy(f){const ph=f&&f.doc&&f.doc.ph;if(!ph)return; // 빈 칸은 저장하지 않는다
   for(const k of Object.keys(ph.ck||{}))if(!(ph.ck[k]||[]).some(o=>o&&(o.pid||o.ppid)))delete ph.ck[k];
   if(!(ph.part||[]).length&&!Object.keys(ph.ck||{}).length){delete f.doc.ph;v37Clean(f);}}
-function v40N(f){const ph=f&&f.doc&&f.doc.ph,o={part:0,partPv:0,capNo:0,ck:[],ckPv:[]};if(!ph)return o;
-  for(const e of ph.part||[]){if(e.pid){o.part++;if(!v38s(e.cap))o.capNo++;}else if(e.ppid)o.partPv++;}
+function v40N(f){const ph=f&&f.doc&&f.doc.ph,o={part:0,partPv:0,partNo:0,capNo:0,ck:[],ckPv:[]};if(!ph)return o;
+  for(const e of ph.part||[]){if(e.pid){o.part++;if(!v38s(e.cap))o.capNo++;}else if(e.ppid)o.partPv++;else o.partNo++;} /*V40C-ALBUM: 내용만 있고 사진이 없는 칸*/
   for(let n=1;n<=18;n++){const a=ph.ck[n]||[];if(a.some(x=>x&&x.pid))o.ck.push(n);else if(a.some(x=>x&&x.ppid))o.ckPv.push(n);}return o;}
 function v40Warn(f,warn){const n=v40N(f);
   if(n.partPv)warn.push(`부위별 사진 ${n.partPv}장은 전회 사진만 있어요. 금회 사진을 넣지 않으면 보고서에 들어가지 않아요`);
+  if(n.partNo)warn.push(`부위별 현황 ${n.partNo}칸은 내용만 있고 사진이 없어요. 금회 사진을 넣지 않으면 보고서에 들어가지 않아요`);
   if(n.ckPv.length)warn.push(`체크리스트 사진 ${n.ckPv.length}항목(${n.ckPv.join(', ')}번)은 전회 사진만 있어요. 금회 사진을 넣지 않으면 보고서에 들어가지 않아요`);
   if(n.capNo)warn.push(`부위별 사진 ${n.capNo}장에 내용이 없어요`);}
 function v40Drop(id){if(!id)return;DB.del('photo:'+id);if(v29URL[id]){URL.revokeObjectURL(v29URL[id]);delete v29URL[id];}}
@@ -4553,17 +4556,60 @@ async function v40Put(files){const f=F(),t=V40.tgt;V40.tgt=null;if(!f||!t||!file
   toast(full&&!n?'사진을 저장하지 못했어요. 저장 공간이나 사진 형식을 확인하세요':n?`사진 ${n}장을 넣었어요`:'사진을 읽지 못했어요');
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}}
 /* 폴더·여러 장에서 가져오기: "부위별 사진" 폴더(파일 이름이 내용)와 "체크리스트 사진" 폴더의 평가항목N.jpg. mode = 'cur'(금회) | 'prev'(전회) */
-async function v40Import(f,files,mode){const res={part:0,ck:0,full:false},key=mode==='prev'?'ppid':'pid';if(!f||!DB.db)return res;
+/*V40C-ALBUM: 회사 엑셀 사진첩 시트와 사진 폴더를 잇는다. 시트 5행부터 체크리스트(B 번호, C 파일 이름, D 내용), 부위별(E 차례, F 파일 이름, G 내용)*/
+function v40AlbumOf(A){const al={ck:[],part:[]};for(let r=5;r<=60;r++){const n=v38Num(A('B'+r)),cf=v38s(A('C'+r)),cc=v38s(A('D'+r));if(n!=null&&(cf||cc))al.ck.push({n,file:cf,cap:cc});
+  const pn=v38Num(A('E'+r)),pf=v38s(A('F'+r)),pc=v38s(A('G'+r));if(pf||pc)al.part.push({no:pn!=null?pn:al.part.length+1,file:pf,cap:pc});}return al;}
+const v40Nm=s=>String(s||'').normalize('NFC').trim().toLowerCase(),v40Stem=s=>v40Nm(s).replace(/\.[^.\/]+$/,'');
+/* 폴더 맨 위의 회사 엑셀을 모두 읽는다(회차 차례). 작성기록·임시 파일·회사 엑셀이 아닌 것은 뺀다 */
+async function v40Xls(files){const out=[];for(const o of [...files].map(x=>({x,p:(x.webkitRelativePath||x.name).split('/')})).filter(o=>o.p.length<=2&&/\.xls[xm]$/i.test(o.x.name)&&!/^~\$/.test(o.x.name)&&!o.x.name.includes('작성기록'))){
+    try{const tmp={doc:{}};if(!v38FromXl(tmp,new Uint8Array(await o.x.arrayBuffer())))continue;const c=tmp.doc.rp.xl,q=v38s(c.seq);out.push({x:o.x,c,seq:/^\d{4}_\d/.test(q)?q.slice(0,6):''});}catch(e){console.error(e);}}
+  return out.sort((a,b)=>a.seq.localeCompare(b.seq)||a.x.name.localeCompare(b.x.name,'ko',{numeric:true}));}
+function v40DirSeq(files){let m='';for(const x of files){if((x.webkitRelativePath||x.name).split('/').length>2)continue;const q=/(\d{4}_[12])(?!\d)/.exec(x.name);if(q&&q[1]>m)m=q[1];}return m;} // 폴더 맨 위 파일 이름에 적힌 회차 중 가장 뒤
+/* 과업의 회차로 금회 엑셀과 전회 엑셀을 가린다(v38LoadXl과 같은 규칙). old = 전회 엑셀이 그 폴더의 마지막 회차가 아니다 = 금회 폴더라서 전회 사진은 "전차"·"전회차현장사진"에 있다 */
+function v40Rounds(f,xs,files){const tk=v38Task(f),mine=`${v38s(tk.year)}_${tk.half==='2'?'2':'1'}`,okm=/^\d{4}_\d$/.test(mine),prevs=xs.filter(o=>okm&&o.seq&&o.seq<mine),cur=xs.filter(o=>!prevs.includes(o)).pop()||null,prev=prevs[prevs.length-1]||null,ds=v40DirSeq(files);
+  return {cur,prev,old:!!prev&&(!!cur||(!!ds&&ds>prev.seq))};}
+/* album: 사진첩 시트. undefined면 전에 읽어 둔 시트(전회: 전회 엑셀, 금회: 금회 엑셀), null이면 시트 없이 파일 이름으로만. old: 전회 사진을 "전차" 쪽에서만 찾는다 */
+async function v40Import(f,files,mode,album,old){const res={part:0,ck:0,capOnly:0,full:false,sheet:0,miss:[]},key=mode==='prev'?'ppid':'pid';if(!f||!DB.db)return res;old=mode==='prev'&&!!old;
   const pvc=mode==='prev'?v40PrevCaps(f):{}; /*V40B-CKCAP*/
-  const list=[...files].map(x=>({x,k:v38Kind(x.webkitRelativePath||x.name)})).filter(o=>o.k&&(o.k.kind==='part'||o.k.kind==='ck'));if(!list.length)return res;
-  const ph=v40Ph(f,true),parts=list.filter(o=>o.k.kind==='part').sort((a,b)=>v38Rank(b.k.key)-v38Rank(a.k.key)||a.k.key.localeCompare(b.k.key,'ko')),cks=list.filter(o=>o.k.kind==='ck'&&o.k.n>=1&&o.k.n<=18).sort((a,b)=>a.k.n-b.k.n);
-  for(const o of parts.concat(cks)){let id=null;try{id=await v40Store(o.x);}catch(e){console.error(e);continue;}if(!id){res.full=true;break;}
-    if(o.k.kind==='part'){const cap=v38s(o.k.key);let e=ph.part.find(q=>v38s(q.cap)===cap);if(!e){e={id:uid(),cap};ph.part.push(e);} // 내용이 같은 칸이 있으면 그 칸에 넣는다(전회 사진이 있는 칸에 금회 사진)
+  if(album===undefined)album=(mode==='prev'?(v38Rp(f).xp||{}).albumPrev:(v38Rp(f).xl||{}).album)||null;
+  const all=[...files],list=old?[]:all.map(x=>({x,k:v38Kind(x.webkitRelativePath||x.name)})).filter(o=>o.k&&(o.k.kind==='part'||o.k.kind==='ck')); // 금회 폴더에서 전회 것을 찾을 때는 시트에 적힌 파일만
+  const imgs=all.filter(x=>/\.(jpe?g|png)$/i.test(x.name)).map(x=>({x,dirs:(x.webkitRelativePath||x.name).replace(/\\/g,'/').split('/').slice(0,-1).map(s=>s.replace(/\s/g,'')),key:v40Nm(x.name),stem:v40Stem(x.name)}));
+  const isOld=i=>i.dirs.includes('전차')||i.dirs.includes('전회차현장사진');
+  const pick=(name,base)=>{const nm=v40Nm(name),st=v40Stem(name),ok=i=>i.dirs.includes(base)||(base==='체크리스트사진'&&(i.dirs.includes('현장사진')||i.dirs.includes('전회차현장사진')));
+    const c=imgs.filter(i=>ok(i)&&(i.key===nm||i.stem===st));if(!c.length)return null; // 확장자만 다른 것(.jpeg / .jpg)도 같은 파일로 보되 이름이 똑같은 것이 먼저
+    const rk=i=>(i.key===nm?0:8)+(isOld(i)?(i.dirs.includes('전차')?0:1):(i.dirs.includes('원본')?1:i.dirs.includes(base)?0:2)),by=(a,b)=>rk(a)-rk(b),main=c.filter(i=>!isOld(i)).sort(by),olds=c.filter(isOld).sort(by);
+    return (mode==='prev'?(old?olds[0]:main[0]||olds[0]):main[0])||null;};
+  const jobs=[],used=new Set(),ckDone=new Set(),noext=s=>v38s(s).replace(/\.[^.\/]+$/,'');
+  if(album){for(const r of [...(album.part||[])].sort((a,b)=>a.no-b.no)){const i=r.file?pick(r.file,'부위별사진'):null,cap=v38s(r.cap)||noext(r.file);
+      if(i){used.add(i.x);jobs.push({kind:'part',x:i.x,cap,alt:noext(r.file),sheet:true});}else if(mode==='prev'&&cap)jobs.push({kind:'part',x:null,cap,alt:noext(r.file)});else if(r.file)res.miss.push(r.file);} // 전회 사진이 폴더에 없으면 내용만
+    for(const r of album.ck||[]){if(!(r.n>=1&&r.n<=18)||!r.file||ckDone.has(r.n))continue;const i=pick(r.file,'체크리스트사진');if(!i){res.miss.push(r.file);continue;}used.add(i.x);ckDone.add(r.n);jobs.push({kind:'ck',x:i.x,n:r.n,sheet:true});}}
+  const rest=list.filter(o=>!used.has(o.x)); // 시트에 없는 사진은 v40처럼 파일 이름으로
+  for(const o of rest.filter(o=>o.k.kind==='part').sort((a,b)=>v38Rank(b.k.key)-v38Rank(a.k.key)||a.k.key.localeCompare(b.k.key,'ko')))jobs.push({kind:'part',x:o.x,cap:v38s(o.k.key)});
+  for(const o of rest.filter(o=>o.k.kind==='ck'&&o.k.n>=1&&o.k.n<=18&&!ckDone.has(o.k.n)).sort((a,b)=>a.k.n-b.k.n))jobs.push({kind:'ck',x:o.x,n:o.k.n});
+  if(!jobs.length)return res;const ph=v40Ph(f,true),capOf=album?Object.fromEntries((album.ck||[]).map(r=>[String(r.n),v38s(r.cap)])):{};
+  for(const o of jobs){const find=()=>ph.part.find(q=>v38s(q.cap)===o.cap)||(o.alt?ph.part.find(q=>v38s(q.cap)===o.alt):null);
+    if(!o.x){if(!find()){ph.part.push({id:uid(),cap:o.cap});res.capOnly++;}continue;}
+    let id=null;try{id=await v40Store(o.x);}catch(e){console.error(e);continue;}if(!id){res.full=true;break;}if(o.sheet)res.sheet++;
+    if(o.kind==='part'){let e=find();if(!e){e={id:uid(),cap:o.cap};ph.part.push(e);}else if(o.alt&&v38s(e.cap)===o.alt)e.cap=o.cap; // 내용이 같은 칸이 있으면 그 칸에(전회 사진이 있는 칸에 금회 사진). 전에 파일 이름으로 들어온 칸이면 시트의 내용으로 바꾼다
       v40Drop(e[key]);e[key]=id;res.part++;}
-    else{const s=v40Slot(f,o.k.n,0,true);v40Drop(s[key]);s[key]=id;res.ck++;if(mode==='prev'){const c=v38s(pvc[String(o.k.n)]);if(c)s.pcap=c;else delete s.pcap;}}}
+    else{const s=v40Slot(f,o.n,0,true),c=capOf[String(o.n)]||'';v40Drop(s[key]);s[key]=id;res.ck++;
+      if(mode==='prev'){const pc=c||v38s(pvc[String(o.n)]);if(pc)s.pcap=pc;else delete s.pcap;}else if(c&&!v38s(s.cap))s.cap=c;}}
   v40Tidy(f);return res;}
-async function v40ImportPick(files,mode){const f=F();if(!f||!files.length)return;const r=await v40Import(f,files,mode);save();v40Redraw();
-  toast(r.part+r.ck?`${mode==='prev'?'전회':'금회'} 사진으로 부위별 ${r.part}장, 체크리스트 ${r.ck}장을 가져왔어요`+(r.full?' · 저장 공간이 부족해 일부는 넣지 못했어요':''):'가져올 사진을 찾지 못했어요. "부위별 사진", "체크리스트 사진" 폴더와 평가항목N.jpg 이름을 확인하세요');}
+function v40ImpMsg(r,mode){const w=mode==='prev'?'전회':'금회',b=[];if(r.part+r.ck)b.push(`${w} 사진으로 부위별 ${r.part}장, 체크리스트 ${r.ck}장을 가져왔어요`);
+  if(r.capOnly)b.push(`부위별 ${w} 사진 ${r.capOnly}장은 폴더에 없어 내용만 넣었어요`);if(r.sheet)b.push(`엑셀 사진첩 시트대로 ${r.sheet}장`);
+  if(r.miss.length)b.push(`시트에는 있는데 폴더에 없는 사진 ${r.miss.length}개(${r.miss.slice(0,2).join(', ')}${r.miss.length>2?' …':''})`);if(r.full)b.push('저장 공간이 부족해 일부는 넣지 못했어요');
+  return b.length?b.join(' · '):'가져올 사진을 찾지 못했어요. "부위별 사진", "체크리스트 사진" 폴더와 평가항목N.jpg 이름을 확인하세요';}
+async function v40ImportPick(files,mode){const f=F();if(!f||!files.length)return;const xs=await v40Xls(files),R=v40Rounds(f,xs,files),x=mode==='prev'?R.prev:R.cur;let old=false;
+  if(mode==='prev'){if(x)old=R.old;else{const ps=v38s((v38Rp(f).xpFile||{}).seq).slice(0,6),ds=v40DirSeq(files);old=!!((v38Rp(f).xp||{}).albumPrev)&&!!ps&&!!ds&&ds>ps;}} // 폴더에 전회 엑셀이 없으면 전에 읽어 둔 전회 엑셀의 회차와 견준다
+  const r=await v40Import(f,files,mode,x?x.c.album||null:undefined,old);save();v40Redraw();toast(v40ImpMsg(r,mode));}
+/* 보고서 출력 탭의 "폴더째 가져오기": 폴더의 전회 엑셀과 금회 엑셀을 차례로. 값은 "회사 엑셀에서 값 가져오기"와 같게, 사진은 그 엑셀의 사진첩 시트대로 */
+async function v40TakeDir(files){const f=F();if(!f||!files.length)return;const xs=await v40Xls(files);if(!xs.length){toast('폴더에서 회사 엑셀(.xlsm)을 찾지 못했어요. 엑셀이 들어 있는 건물 폴더를 고르세요');return;}
+  const R=v40Rounds(f,xs,files),out=[];
+  for(const [o,mode] of [[R.prev,'prev'],[R.cur,'cur']]){if(!o)continue;await v38LoadXl(o.x);let r=null;try{r=await v40Import(f,files,mode,o.c.album||null,mode==='prev'&&R.old);}catch(e){console.error(e);}
+    out.push(`${mode==='prev'?'전회':'금회'}(${o.seq||'회차 모름'}) 엑셀 값을 읽었어요 · `+(r&&(r.part+r.ck+r.capOnly||r.miss.length)?v40ImpMsg(r,mode):'부위별·체크리스트 사진은 없었어요'));}
+  save();(V40.dirLog=V40.dirLog||{})[f.id]=out;v38Draw();toast(out.join(' / '));}
+$('#v34Pop').addEventListener('click',e=>{const b=e.target.closest('[data-v38=xldir]');if(!b)return;const el=$('webkitdirectory' in HTMLInputElement.prototype?'#v40cDir':'#v40cPick');el.value='';el.click();});
+for(const id of ['v40cDir','v40cPick'])$('#'+id).addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';v40TakeDir(fs);});
 /* 회사 폴더 이름 그대로 묶어 내보내기(회사 엑셀·워드 프로그램에도 넣을 수 있게) */
 async function v40Zip(){const f=F(),ph=f&&f.doc&&f.doc.ph;if(!ph){toast('넣은 사진이 없어요');return;}const files=[],seen=new Set();
   const add=async(path,id)=>{const r=await DB.get('photo:'+id);if(!r)return;let p=path;while(seen.has(p))p=p.replace(/\.jpg$/,'_.jpg');seen.add(p);files.push({name:p,data:new Uint8Array(r.buf)});};
@@ -4575,25 +4621,25 @@ function v40CkFb(f,n){const c=v38s(((v38Rp(f).xl||{}).ckCap||{})[String(n)]);if(
 function v40PrevCaps(f){let pv={};try{pv=v38Pv(f).ckCap||{};}catch(e){}return Object.assign({},pv,(v38Rp(f).xp||{}).ckCapPrev||{});} // 전회 사진의 내용: 전회 자료(XML), 전회 엑셀의 사진첩
 const v40CkPh=fb=>fb?'비우면: '+fb:'사진 내용 (보고서의 사진 아래 글)';
 /* ---------- 화면: 체크리스트 줄 아래의 사진 칸 ---------- */
-function v40SlotHtml(o,key,lab,tag,fb){o=o||{};const id=o.pid||o.ppid,ck=key.startsWith('ck:'),pc=ck?v38s(o.pcap):''; /*V40B-CKCAP*/
+function v40SlotHtml(o,key,lab,tag,fb,pcf){o=o||{};const id=o.pid||o.ppid,ck=key.startsWith('ck:'),pc=ck?v38s(o.pcap)||v38s(pcf):''; /*V40B-CKCAP, V40C-ALBUM: pcf = 읽어 둔 전회 엑셀·전회 자료의 내용*/
   return `<div class="v40s" data-v40s="${key}">${tag?`<span class="v40lb">${tag}</span>`:''}`+(id?`<button type="button" class="v40t${o.pid?'':' pv'}" data-v40="view" aria-label="${lab} ${o.pid?'금회':'전회'} 사진 크게 보기"><img data-v29="${id}" alt="">${o.pid?'':'<i>전회</i>'}</button>`:'')
     +(o.pid?'':`<span class="v40a"><button type="button" data-v40="cam" aria-label="${lab} 촬영">촬영</button><button type="button" data-v40="pick" aria-label="${lab} 앨범">앨범</button></span>`)
-    +(ck&&o.pid?`<input class="v40cc" data-v40cap autocomplete="off" value="${esc(o.cap||'')}" placeholder="${esc(v40CkPh(fb))}" aria-label="${lab} 내용">`+(pc?`<button type="button" class="v40pcb" data-v40="pcap"${v38s(o.cap)?' hidden':''}>전회 내용 넣기: ${esc(pc)}</button>`:''):pc&&id?`<span class="v40pc">전회 내용: ${esc(pc)}</span>`:'')+'</div>';}
-function v40CkFill(){const f=F();if(!f)return;document.querySelectorAll('#v34Body td[data-v40ck]').forEach(td=>{const n=+td.dataset.v40ck;
-  td.innerHTML='<div class="v40row">'+[0,1].map(j=>v40SlotHtml(v40Slot(f,n,j),`ck:${n}:${j}`,`${n}번 사진 ${j+1}`,`사진 ${j+1}`,v40CkFb(f,n))).join('')+'</div>';});v29Fill($('#v34Body'));}
+    +(ck&&o.pid?`<input class="v40cc" data-v40cap autocomplete="off" value="${esc(o.cap||'')}" placeholder="${esc(v40CkPh(fb))}" aria-label="${lab} 내용">`+(pc?`<button type="button" class="v40pcb" data-v40="pcap"${v38s(o.cap)?' hidden':''}>전회 내용 넣기: ${esc(pc)}</button><span class="v40pc"${v38s(o.cap)?'':' hidden'}>전회 내용: ${esc(pc)}</span>`:''):pc?`<span class="v40pc">전회 내용: ${esc(pc)}</span>`:'')+'</div>';}
+function v40CkFill(){const f=F();if(!f)return;const pvc=v40PrevCaps(f);document.querySelectorAll('#v34Body td[data-v40ck]').forEach(td=>{const n=+td.dataset.v40ck;
+  td.innerHTML='<div class="v40row">'+[0,1].map(j=>v40SlotHtml(v40Slot(f,n,j),`ck:${n}:${j}`,`${n}번 사진 ${j+1}`,`사진 ${j+1}`,v40CkFb(f,n),j?'':pvc[String(n)])).join('')+'</div>';});v29Fill($('#v34Body'));}
 /* ---------- 화면: 부위별 현황 탭 ---------- */
 function v40PartDraw(){const f=F(),b=$('#v37Body');if(!f||!b||V37.tab!=='part')return;const ph=v40Ph(f)||{part:[]},n=v40N(f),dir='webkitdirectory' in HTMLInputElement.prototype;let no=0;
   b.innerHTML=`<div class="v34paper v40p"><h3>부위별 현황</h3>
   <p class="v40lead">층·실별 사용 현황 사진입니다. 금회 사진이 있는 칸만 보이는 차례대로 보고서의 부위별 사진(No.1, No.2 …)에 들어가고, 내용이 사진 아래 글이 됩니다.</p>
   <div class="v40bar"><button type="button" class="btn primary" data-v40="addcam">촬영해서 추가</button><button type="button" class="btn" data-v40="addpick">앨범에서 추가</button><span class="sp"></span>
     <button type="button" class="btn" data-v40="imp" data-mode="prev">전회 사진 가져오기</button><button type="button" class="btn" data-v40="imp" data-mode="cur">금회 사진 가져오기</button><button type="button" class="btn" data-v40="zip">사진 묶음 내보내기</button></div>
-  <p class="v40st" id="v40St">금회 ${n.part}장${n.partPv?` · 전회 사진만 있는 칸 ${n.partPv}개`:''} · 체크리스트 사진은 체크리스트 탭의 줄마다 넣어요(금회 ${n.ck.length}항목${n.ckPv.length?`, 전회만 ${n.ckPv.length}항목`:''})</p>
-  ${ph.part.length?`<div class="v40grid">${ph.part.map((e,i)=>{const id=e.pid||e.ppid,lab=e.pid?'No.'+(++no):'전회';
+  <p class="v40st" id="v40St">금회 ${n.part}장${n.partPv?` · 전회 사진만 있는 칸 ${n.partPv}개`:''}${n.partNo?` · 내용만 있는 칸 ${n.partNo}개`:''} · 체크리스트 사진은 체크리스트 탭의 줄마다 넣어요(금회 ${n.ck.length}항목${n.ckPv.length?`, 전회만 ${n.ckPv.length}항목`:''})</p>
+  ${ph.part.length?`<div class="v40grid">${ph.part.map((e,i)=>{const id=e.pid||e.ppid,lab=e.pid?'No.'+(++no):e.ppid?'전회':'내용만';
     return `<div class="v40card${e.pid?'':' pv'}" data-v40s="part:${e.id}"><div class="v40ph">${id?`<button type="button" class="v40t${e.pid?'':' pv'}" data-v40="view" aria-label="${lab} 사진 크게 보기"><img data-v29="${id}" alt="">${e.pid?'':'<i>전회</i>'}</button>`:'<span class="v40no">사진 없음</span>'}</div>
       <div class="v40cap"><span class="no">${lab}</span><input data-v40cap autocomplete="off" value="${esc(e.cap||'')}" placeholder="예: 지상2층 교실 사용현황" aria-label="${lab} 내용"></div>
       <div class="v40acts"><button type="button" data-v40="cam">${e.pid?'다시 촬영':'촬영'}</button><button type="button" data-v40="pick">앨범</button><button type="button" data-v40="up" aria-label="앞으로 옮기기"${i?'':' disabled'}>←</button><button type="button" data-v40="down" aria-label="뒤로 옮기기"${i<ph.part.length-1?'':' disabled'}>→</button><button type="button" class="dg" data-v40="rm">삭제</button></div></div>`;}).join('')}</div>`
    :'<p class="v40none">아직 사진이 없어요. <b>촬영해서 추가</b>를 누르거나, 전회 건물 폴더에서 <b>전회 사진 가져오기</b>를 하세요.</p>'}
-  <p class="v40hint">가져오기는 ${dir?'건물 폴더(또는 그 안의 "부위별 사진", "체크리스트 사진" 폴더)를 고릅니다':'사진을 여러 장 고릅니다'}. 부위별 사진은 파일 이름이 내용이 되고, 체크리스트 사진은 이름이 "평가항목3.jpg" 같은 것만 가져옵니다.</p></div>`;
+  <p class="v40hint">가져오기는 ${dir?'건물 폴더(또는 그 안의 "부위별 사진", "체크리스트 사진" 폴더)를 고릅니다':'사진을 여러 장 고릅니다'}. 폴더에 회사 엑셀이 있으면 사진첩 시트에 적힌 파일 이름·차례·내용대로 가져옵니다(전회 사진이 폴더에 없으면 내용만). 엑셀이 없으면 부위별 사진은 파일 이름이 내용이 되고, 체크리스트 사진은 이름이 "평가항목3.jpg" 같은 것만 가져옵니다.</p></div>`;
   v29Fill(b);}
 function v40Redraw(){if($('#v34Pop').hidden)return;if(V37.tab==='ck')v40CkFill();else if(V37.tab==='part')v40PartDraw();else if(V37.tab==='out')v38Draw();}
 /* ---------- 크게 보기 ---------- */
@@ -4610,14 +4656,14 @@ $('#v34Pop').addEventListener('click',async e=>{const b=e.target.closest('[data-
   if(a==='imp'){V40.mode=b.dataset.mode==='prev'?'prev':'cur';const el=$('webkitdirectory' in HTMLInputElement.prototype?'#v40Dir':'#v40Imp');el.value='';el.click();return;}
   if(a==='zip'){v40Zip();return;}
   if(!t)return;
-  if(a==='pcap'){const o=v40Ref(f,t);if(o&&v38s(o.pcap)){o.cap=v38s(o.pcap);save();v40CkFill();}return;} /*V40B-CKCAP*/
+  if(a==='pcap'){const o=v40Ref(f,t),pc=o?v38s(o.pcap)||(t.kind==='ck'&&!t.j?v38s(v40PrevCaps(f)[String(t.n)]):''):'';if(pc){o.cap=pc;save();v40CkFill();}return;} /*V40B-CKCAP*/
   if(a==='cam'){v40Ask(t,true);return;}if(a==='pick'){v40Ask(t,false);return;}if(a==='view'){v40Open(t,false);return;}
   if(t.kind!=='part')return;const ph=v40Ph(f);if(!ph)return;const i=ph.part.findIndex(q=>q.id===t.id);if(i<0)return;
   if(a==='up'&&i>0){[ph.part[i-1],ph.part[i]]=[ph.part[i],ph.part[i-1]];save();v40PartDraw();}
   else if(a==='down'&&i<ph.part.length-1){[ph.part[i+1],ph.part[i]]=[ph.part[i],ph.part[i+1]];save();v40PartDraw();}
   else if(a==='rm'){const q=ph.part[i];if((q.pid||q.ppid)&&!await confirmBox('부위별 사진 삭제',`"${v38s(q.cap)||'내용 없는 칸'}"의 사진${q.pid&&q.ppid?'(금회·전회)':''}과 내용을 지워요. 되돌릴 수 없어요.`,'삭제'))return;
     const j=ph.part.indexOf(q);if(j<0)return;ph.part.splice(j,1);v40Drop(q.pid);v40Drop(q.ppid);v40Tidy(f);save();v40PartDraw();}});
-$('#v34Pop').addEventListener('input',e=>{const el=e.target;if(!el.dataset||!('v40cap' in el.dataset))return;const f=F(),o=v40Ref(f,v40Target(el));if(!o)return;o.cap=el.value;if(!o.id&&!el.value)delete o.cap;save();const pb=el.parentNode.querySelector('.v40pcb');if(pb)pb.hidden=!!el.value.trim();}); /*V40B-CKCAP: 체크리스트 칸은 빈 글을 남기지 않는다*/
+$('#v34Pop').addEventListener('input',e=>{const el=e.target;if(!el.dataset||!('v40cap' in el.dataset))return;const f=F(),o=v40Ref(f,v40Target(el));if(!o)return;o.cap=el.value;if(!o.id&&!el.value)delete o.cap;save();const pb=el.parentNode.querySelector('.v40pcb');if(pb)pb.hidden=!!el.value.trim();const ps=el.parentNode.querySelector('.v40pc');if(ps)ps.hidden=!el.value.trim();}); /*V40B-CKCAP: 체크리스트 칸은 빈 글을 남기지 않는다*/
 for(const ev of ['input','change'])$('#v34Pop').addEventListener(ev,e=>{const el=e.target;if(!el.dataset||el.dataset.ck!=='op')return;const tr=el.closest('tr[data-i]'),f=F();if(!tr||!f)return;const n=+tr.dataset.i+1; /*V40B-CKCAP: 의견을 고치면 흐린 글도 따라간다*/
   setTimeout(()=>{const ph=v40CkPh(v40CkFb(f,n));document.querySelectorAll(`#v34Body [data-v40s^="ck:${n}:"] .v40cc`).forEach(i=>{i.placeholder=ph;});},0);});
 $('#v40Cam').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';v40Put(fs);});
