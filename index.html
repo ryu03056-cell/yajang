@@ -850,6 +850,15 @@ button.v39open{cursor:pointer}button.v39open:hover{background:var(--soft)}
 .v40cap input{flex:1;min-width:0;height:44px;border:1px solid #9AA0A6;border-radius:8px;padding:0 10px;background:#EAF2FB;color:#111;font-size:var(--f-m)}
 .v40acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.v40none{margin:18px 0;color:#444;font-size:var(--f-m)}
 @media (hover:hover) and (pointer:fine){.v40a button,.v40acts button{min-height:38px}.v40cap input{height:38px}}
+/*V40B-CKCAP: 체크리스트 사진의 내용 칸*/
+.v40row{max-width:min(calc(100vw - 222px),920px)} /*내용 칸이 생겨 줄이 길어졌다: 보이는 폭(옆으로 미는 틀의 폭 - 구분 칸)을 넘지 않게. 종이 폭이 다 찬 화면에서는 920px*/
+.v40s{flex-wrap:wrap;max-width:100%}
+.v34t input.v40cc{flex:1 1 230px;width:auto;min-width:0;max-width:360px;height:44px;border:1px solid #9AA0A6;border-radius:8px;padding:0 10px;background:#EAF2FB;color:#111;font-size:var(--f-m)} /*표 안 입력 칸의 기본(테두리 없음)보다 앞서게*/
+.v34t input.v40cc:focus{border-color:#0A84D6;background:#fff}
+.v40cc::placeholder{color:#5F6368}
+.v40pc{flex:0 1 auto;min-width:0;max-width:360px;color:#6B4FBB;font-size:var(--f-s);overflow-wrap:anywhere}
+.v40pcb{flex:0 1 auto;min-width:0;max-width:360px;min-height:44px;padding:6px 12px;border:1px solid #6B4FBB;border-radius:8px;background:#fff;color:#6B4FBB;font-size:var(--f-s);text-align:left;overflow-wrap:anywhere;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.v34t input.v40cc{height:38px}.v40pcb{min-height:38px}}
 #v40View{position:fixed;inset:0;z-index:410;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
 #v40View img{max-width:100%;max-height:calc(100% - 130px);object-fit:contain}#v40View .cap{color:#fff;font-size:var(--f-m);text-align:center}
 #v40View .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -2086,8 +2095,9 @@ function v31Go(did,defId){const f=F(),d=f&&f.drawings.find(x=>x.id===did);if(!d)
 document.addEventListener('click',e=>{const p=$('#v31Pop');if(p&&e.target===p)p.hidden=true;}); // 검사 화면 바깥(어두운 곳)을 누르면 닫힘
 /*V31-END*/
 /*V35-START: 화면 정리(V35-UI는 스타일만), 바로 저장(V35-SAVE), Esc(V35-ESC), 업데이트 안내(V35-NEWS), 파일 끌어다 놓기(V35-DROP). 저장 값은 바뀌지 않는다*/
-const V35={dirty:false},V35_VER='v40'; /*V40: 버전 표시*/
+const V35={dirty:false},V35_VER='v40b'; /*V40B: 버전 표시*/
 const V35_NEWS=[
+ {v:'v40b',d:'2026-12-01',items:['체크리스트 사진마다 내용을 적는 칸이 생겼어요. 보고서에서 사진 아래 글이 돼요. 비우면 무엇이 들어가는지 흐린 글로 보여요','전회 보고서의 사진 내용이 금회 사진 아래에 들어가던 것을 고쳤어요','다음 회차를 시작하면 적은 내용은 \"전회 내용\"으로 넘어가고, 한 번 눌러 다시 넣을 수 있어요']},
  {v:'v40',d:'2026-12-01',items:['문서 작성에 \"부위별 현황\" 탭이 생겼어요. 현장에서 찍고 내용을 적으면 보고서의 부위별 사진에 그대로 들어가요','체크리스트 줄마다 사진 1·사진 2를 넣어요. 전회 사진은 흐리게 보이고, 금회 사진을 넣으면 보고서에는 금회 사진이 들어가요','다음 회차를 시작하면 금회 사진이 전회 사진으로 넘어가요. 전회 건물 폴더에서 가져올 수도 있어요','문서용 사진도 백업에 들어가요']},
  {v:'v39b',d:'2026-11-24',items:['과업 목록을 학교 단위로 묶었어요. 학교·연도·시기·구분이 같은 건물이 한 과업 아래에 모여요','과업 줄의 \"건물 추가\"를 누르면 학교와 회차가 채워진 만들기 창이 열려요','\"과업 삭제\"는 그 과업의 건물을 모두 지운 과업으로 옮겨요. 건물마다 되살릴 수 있어요']},
  {v:'v39',d:'2026-11-23',items:['앱을 열면 과업 목록이 먼저 떠요. 찾기, 최근 접속, 과업 만들기, 삭제가 여기 있어요. 위 막대 왼쪽의 \"과업 목록\"으로 언제든 돌아와요','과업 만들기: 과업 정보를 넣고, 이전에 했던 과업이면 전회(전차) 회사 엑셀을 끌어다 놓으세요. 결함은 확인 전(보라색)으로, 체크리스트·결론·등급은 전회 보고서 값으로 들어와요','위치도 CAD(DXF·ZIP)나 도면 그림도 끌어다 놓으면 돼요','지운 과업은 30일 동안 되살릴 수 있어요']},
@@ -2575,7 +2585,7 @@ function v38XlAsPrev(c){const x={from:'prev',seq:v38s(c.seq),hint:{}},d0=v38D(c.
   for(const k of ['school','building','addr','area','up','down','use','cat','struct','fclass','anc','fid','builtd','contract','joint','sumLab','seis','seisOp','brick','dd','ddEtc','ddLedger','ddFms','rep','rep2'])if(c[k]!=null&&c[k]!=='')x[k]=c[k];
   if(c.tech&&c.tech.length)x.tech=c.tech;for(const k of ['svc','d0','d1','amt','tot'])if(c[k])x.hint[k]=c[k]; // 지난 회차의 과업 값은 참고로만
   x.p1={title:sq?`${sq[1]}년 ${sq[2]==='1'?'상반기':'하반기'} 정기안전점검`:'',date:d0&&d1?`${fd(d0)} ~ ${fd(d1)}`:'',org:(c.p1&&c.p1.org)||'',grade:me.grade||'',lines:me.lines||[]};
-  if(c.p1)x.p2=c.p1;if(me.grade)x.pgrade=me.grade;if(me.score!=null)x.pscore=me.score.toFixed(2);if(d1)x.ptag=`${d1.y}년${d1.m}월`;return x;}
+  if(c.p1)x.p2=c.p1;if(me.grade)x.pgrade=me.grade;if(me.score!=null)x.pscore=me.score.toFixed(2);if(d1)x.ptag=`${d1.y}년${d1.m}월`;if(c.ckCap&&Object.keys(c.ckCap).length)x.ckCapPrev=c.ckCap; /*V40B-CKCAP*/return x;}
 async function v38LoadXl(file,flip){const f=F();if(!f)return;
   try{if(file)V38.xlBuf={u8:new Uint8Array(await file.arrayBuffer()),name:file.name};const B=V38.xlBuf;if(!B)return;
     const tmp={doc:{}};let n=0;try{n=v38FromXl(tmp,B.u8);}catch(e){console.error(e);}if(!n){toast('회사 엑셀이 아니에요. 개요 시트가 있는 파일을 고르세요');return;}
@@ -2613,7 +2623,7 @@ function v38Data(f){const rp=v38Rp(f),own=rp.own||{},xl=rp.xl||{},xp=rp.xp||{},p
   o.period2=d0&&d1?`${d0.y}.${v38p2(d0.m)}.${v38p2(d0.d)}. ~ ${d1.y}.${v38p2(d1.m)}.${v38p2(d1.d)}.`:need('','점검기간');
   o.sum=v37SumNow(f).rows;o.sumLab=xl.sumLab&&xl.sumLab[0]?xl.sumLab:(xp.sumLab&&xp.sumLab[0]?xp.sumLab:V38_SUMLAB);o.hint=xp.hint||{};
   o.seis=arr('seis');o.seisOp=strx('seisOp');o.brick=arr('brick');o.dd=arr('dd');o.ddEtc=strx('ddEtc');o.ddLedger=strx('ddLedger');o.ddFms=strx('ddFms');o.rep=arr('rep');o.rep2=xl.rep2||xp.rep2||pv.rep2||null;
-  o.p1=obj('p1');o.p2=obj('p2');o.ckCap=Object.assign({},pv.ckCap||{},xl.ckCap||{});o.partFiles=xl.partFiles||[];o.mapFiles=xl.mapFiles||[];
+  o.p1=obj('p1');o.p2=obj('p2');o.ckCap=Object.assign({},pv.ckCap||{},xl.ckCap||{});o.ckCapXl=xl.ckCap||{}; /*V40B-CKCAP: 앱 사진에는 금회 엑셀의 내용만*/o.partFiles=xl.partFiles||[];o.mapFiles=xl.mapFiles||[];
   o.ctag=d1?`${d1.y}년${d1.m}월`:need('','점검 끝 날');o.ptag=v38s(xl.ptag)||v38s(xp.ptag)||v38s(pv.ptag)||'';
   const c=v37ConNow(f).t;o.con=c;if(V37_KEYS.some(k=>v38s(c[k]).includes('[확인필요')))o.warn.push('종합결론에 [확인필요]가 남아 있어요');
   if(!ck)o.warn.push('체크리스트가 비어 있어요');if(!o.seis)miss.push('내진보강시설 점검표');if(!o.brick)miss.push('외부 치장벽돌 점검표');if(!o.dd)miss.push('설계도서 현황');if(!o.p1)miss.push('전차점검(1)');if(!o.p2||!o.p2.lines.length)miss.push('전차점검(2)의 결함 내용');if(!tech.rows.length)miss.push('기술자 명단');
@@ -2804,7 +2814,7 @@ async function v38Build(f,onStep){const tpl=await v38Tpl();if(!tpl)throw new Err
     await pairs(28,ap.length?ap.map((q,i)=>({blob:q.blob,lab:'No.'+(i+1),cap:q.cap})):slots.part.map((q,i)=>({blob:q.file,lab:'No.'+(i+1),cap:q.key})));if(!ap.length&&!slots.part.length)log.miss.push('부위별 사진');}
   { const ck=D.ck||v34Blank(),grp=n=>n<=7?'주요시설':n<=12?'일반시설':'부대시설';
     const ak=await v40CkList(f),ckl=ak.concat(slots.ck.filter(q=>!ak.some(x=>x.n===q.n)).map(q=>({n:q.n,blob:q.file}))).sort((a,b)=>a.n-b.n); /*V40-DPH: 평가항목마다 앱의 금회 사진, 없으면 고른 파일*/
-    await pairs(45,ckl.map(q=>({blob:q.blob,lab:`${grp(q.n)} 평가항목${q.n}`,cap:v38s(D.ckCap[String(q.n)])||v38s((ck.items[q.n-1]||{}).op)})));if(!ckl.length)log.miss.push('체크리스트 사진');}
+    await pairs(45,ckl.map(q=>({blob:q.blob,lab:`${grp(q.n)} 평가항목${q.n}`,cap:(q.app?v38s(q.cap)||v38s((D.ckCapXl||{})[String(q.n)]):v38s(D.ckCap[String(q.n)]))||v38s((ck.items[q.n-1]||{}).op)}))); /*V40B-CKCAP: 앱 사진은 칸에 적은 내용 → 금회 엑셀 → 의견*/if(!ckl.length)log.miss.push('체크리스트 사진');}
   { // T#86 층별 결함조사 위치도: 고른 그림이 있으면 그것, 없으면 앱이 그린 도면
     if(slots.map.length)await single(86,slots.map,'map','fit');
     else{const ds=sortFloors(f.drawings),blobs=[];for(const d of ds){const b=await v38MapOf(f,d);if(b)blobs.push({file:b});}await single(86,blobs,'map','fit');if(!blobs.length)log.miss.push('층별 결함조사 위치도');else log.mapOwn=blobs.length;}}
@@ -4523,10 +4533,11 @@ async function v40Blob(id){const r=await DB.get('photo:'+id);return r?new Blob([
 async function v40PartList(f){const ph=f.doc&&f.doc.ph,out=[];if(!ph)return out;
   for(const e of ph.part||[]){if(!e.pid)continue;const b=await v40Blob(e.pid);if(b)out.push({blob:b,cap:v38s(e.cap)||'[확인필요: 부위별 사진 내용]'});}return out;}
 async function v40CkList(f){const ph=f.doc&&f.doc.ph,out=[];if(!ph)return out;
-  for(let n=1;n<=18;n++){const s=(ph.ck[n]||[]).find(x=>x&&x.pid);if(!s)continue;const b=await v40Blob(s.pid);if(b)out.push({n,blob:b});}return out;}
+  for(let n=1;n<=18;n++){const s=(ph.ck[n]||[]).find(x=>x&&x.pid);if(!s)continue;const b=await v40Blob(s.pid);if(b)out.push({n,blob:b,app:true,cap:v38s(s.cap)});}return out;} /*V40B-CKCAP*/
 function v40SumLine(f){const n=v40N(f),a=n.part+n.partPv,b=n.ck.length+n.ckPv.length;return a+b?`<p>문서용 사진: 부위별 ${a}장, 체크리스트 ${b}항목${n.partPv+n.ckPv.length?' (전회 사진으로 넣었어요)':''}</p>`:'';} // 과업 만들기의 끝 안내
 /* ---------- 다음 회차: 금회 사진 → 전회 사진 ---------- */
-function v40Roll(f){for(const o of v40All(f)){if(!o.pid)continue;if(o.ppid)v40Drop(o.ppid);o.ppid=o.pid;delete o.pid;}}
+function v40Roll(f){for(const o of v40All(f)){if(!o.pid)continue;if(o.ppid)v40Drop(o.ppid);o.ppid=o.pid;delete o.pid;
+  if(!o.id){if(v38s(o.cap))o.pcap=v38s(o.cap);else delete o.pcap;delete o.cap;}}} /*V40B-CKCAP: 체크리스트 사진의 내용은 전회 내용으로 넘긴다(부위별 내용은 그대로)*/
 /* ---------- 넣기 ---------- */
 const v40CapOf=name=>{const s=String(name||'').replace(/\.[A-Za-z0-9]+$/,'').trim();return /^(지상|지하|지붕|옥탑|옥상|외부|PIT)/i.test(s)?s:'';}; // 층 이름으로 시작하는 파일 이름만 내용으로 쓴다(카메라가 붙인 이름은 버림)
 function v40Target(el){const s=el.closest('[data-v40s]');if(!s)return null;const p=s.dataset.v40s.split(':');return p[0]==='ck'?{kind:'ck',n:+p[1],j:+p[2]}:{kind:'part',id:p[1]};}
@@ -4543,12 +4554,13 @@ async function v40Put(files){const f=F(),t=V40.tgt;V40.tgt=null;if(!f||!t||!file
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}}
 /* 폴더·여러 장에서 가져오기: "부위별 사진" 폴더(파일 이름이 내용)와 "체크리스트 사진" 폴더의 평가항목N.jpg. mode = 'cur'(금회) | 'prev'(전회) */
 async function v40Import(f,files,mode){const res={part:0,ck:0,full:false},key=mode==='prev'?'ppid':'pid';if(!f||!DB.db)return res;
+  const pvc=mode==='prev'?v40PrevCaps(f):{}; /*V40B-CKCAP*/
   const list=[...files].map(x=>({x,k:v38Kind(x.webkitRelativePath||x.name)})).filter(o=>o.k&&(o.k.kind==='part'||o.k.kind==='ck'));if(!list.length)return res;
   const ph=v40Ph(f,true),parts=list.filter(o=>o.k.kind==='part').sort((a,b)=>v38Rank(b.k.key)-v38Rank(a.k.key)||a.k.key.localeCompare(b.k.key,'ko')),cks=list.filter(o=>o.k.kind==='ck'&&o.k.n>=1&&o.k.n<=18).sort((a,b)=>a.k.n-b.k.n);
   for(const o of parts.concat(cks)){let id=null;try{id=await v40Store(o.x);}catch(e){console.error(e);continue;}if(!id){res.full=true;break;}
     if(o.k.kind==='part'){const cap=v38s(o.k.key);let e=ph.part.find(q=>v38s(q.cap)===cap);if(!e){e={id:uid(),cap};ph.part.push(e);} // 내용이 같은 칸이 있으면 그 칸에 넣는다(전회 사진이 있는 칸에 금회 사진)
       v40Drop(e[key]);e[key]=id;res.part++;}
-    else{const s=v40Slot(f,o.k.n,0,true);v40Drop(s[key]);s[key]=id;res.ck++;}}
+    else{const s=v40Slot(f,o.k.n,0,true);v40Drop(s[key]);s[key]=id;res.ck++;if(mode==='prev'){const c=v38s(pvc[String(o.k.n)]);if(c)s.pcap=c;else delete s.pcap;}}}
   v40Tidy(f);return res;}
 async function v40ImportPick(files,mode){const f=F();if(!f||!files.length)return;const r=await v40Import(f,files,mode);save();v40Redraw();
   toast(r.part+r.ck?`${mode==='prev'?'전회':'금회'} 사진으로 부위별 ${r.part}장, 체크리스트 ${r.ck}장을 가져왔어요`+(r.full?' · 저장 공간이 부족해 일부는 넣지 못했어요':''):'가져올 사진을 찾지 못했어요. "부위별 사진", "체크리스트 사진" 폴더와 평가항목N.jpg 이름을 확인하세요');}
@@ -4558,12 +4570,17 @@ async function v40Zip(){const f=F(),ph=f&&f.doc&&f.doc.ph;if(!ph){toast('넣은 
   let i=0;for(const e of ph.part||[])if(e.pid){i++;await add(`부위별 사진/${safeName(v38s(e.cap)||'No.'+i)}.jpg`,e.pid);}
   for(let n=1;n<=18;n++){const a=(ph.ck[n]||[]).filter(x=>x&&x.pid);if(a[0])await add(`체크리스트 사진/평가항목${n}.jpg`,a[0].pid);if(a[1])await add(`체크리스트 사진/원본/평가항목${n}-2.jpg`,a[1].pid);}
   if(!files.length){toast('금회 사진이 없어요');return;}await saveBlob(`${safeName(f.name)}_문서용사진_${dateStr()}.zip`,makeZip(files));}
+/*V40B-CKCAP: 체크리스트 사진의 내용. 비워 두면 보고서에 들어갈 글 = 금회 회사 엑셀 사진첩의 내용, 없으면 그 항목의 점검자 의견*/
+function v40CkFb(f,n){const c=v38s(((v38Rp(f).xl||{}).ckCap||{})[String(n)]);if(c)return c;const ck=v34Ck(f),it=ck&&ck.items&&ck.items[n-1];return v38s(it&&it.op);}
+function v40PrevCaps(f){let pv={};try{pv=v38Pv(f).ckCap||{};}catch(e){}return Object.assign({},pv,(v38Rp(f).xp||{}).ckCapPrev||{});} // 전회 사진의 내용: 전회 자료(XML), 전회 엑셀의 사진첩
+const v40CkPh=fb=>fb?'비우면: '+fb:'사진 내용 (보고서의 사진 아래 글)';
 /* ---------- 화면: 체크리스트 줄 아래의 사진 칸 ---------- */
-function v40SlotHtml(o,key,lab,tag){o=o||{};const id=o.pid||o.ppid;
+function v40SlotHtml(o,key,lab,tag,fb){o=o||{};const id=o.pid||o.ppid,ck=key.startsWith('ck:'),pc=ck?v38s(o.pcap):''; /*V40B-CKCAP*/
   return `<div class="v40s" data-v40s="${key}">${tag?`<span class="v40lb">${tag}</span>`:''}`+(id?`<button type="button" class="v40t${o.pid?'':' pv'}" data-v40="view" aria-label="${lab} ${o.pid?'금회':'전회'} 사진 크게 보기"><img data-v29="${id}" alt="">${o.pid?'':'<i>전회</i>'}</button>`:'')
-    +(o.pid?'':`<span class="v40a"><button type="button" data-v40="cam" aria-label="${lab} 촬영">촬영</button><button type="button" data-v40="pick" aria-label="${lab} 앨범">앨범</button></span>`)+'</div>';}
+    +(o.pid?'':`<span class="v40a"><button type="button" data-v40="cam" aria-label="${lab} 촬영">촬영</button><button type="button" data-v40="pick" aria-label="${lab} 앨범">앨범</button></span>`)
+    +(ck&&o.pid?`<input class="v40cc" data-v40cap autocomplete="off" value="${esc(o.cap||'')}" placeholder="${esc(v40CkPh(fb))}" aria-label="${lab} 내용">`+(pc?`<button type="button" class="v40pcb" data-v40="pcap"${v38s(o.cap)?' hidden':''}>전회 내용 넣기: ${esc(pc)}</button>`:''):pc&&id?`<span class="v40pc">전회 내용: ${esc(pc)}</span>`:'')+'</div>';}
 function v40CkFill(){const f=F();if(!f)return;document.querySelectorAll('#v34Body td[data-v40ck]').forEach(td=>{const n=+td.dataset.v40ck;
-  td.innerHTML='<div class="v40row">'+[0,1].map(j=>v40SlotHtml(v40Slot(f,n,j),`ck:${n}:${j}`,`${n}번 사진 ${j+1}`,`사진 ${j+1}`)).join('')+'</div>';});v29Fill($('#v34Body'));}
+  td.innerHTML='<div class="v40row">'+[0,1].map(j=>v40SlotHtml(v40Slot(f,n,j),`ck:${n}:${j}`,`${n}번 사진 ${j+1}`,`사진 ${j+1}`,v40CkFb(f,n))).join('')+'</div>';});v29Fill($('#v34Body'));}
 /* ---------- 화면: 부위별 현황 탭 ---------- */
 function v40PartDraw(){const f=F(),b=$('#v37Body');if(!f||!b||V37.tab!=='part')return;const ph=v40Ph(f)||{part:[]},n=v40N(f),dir='webkitdirectory' in HTMLInputElement.prototype;let no=0;
   b.innerHTML=`<div class="v34paper v40p"><h3>부위별 현황</h3>
@@ -4593,20 +4610,23 @@ $('#v34Pop').addEventListener('click',async e=>{const b=e.target.closest('[data-
   if(a==='imp'){V40.mode=b.dataset.mode==='prev'?'prev':'cur';const el=$('webkitdirectory' in HTMLInputElement.prototype?'#v40Dir':'#v40Imp');el.value='';el.click();return;}
   if(a==='zip'){v40Zip();return;}
   if(!t)return;
+  if(a==='pcap'){const o=v40Ref(f,t);if(o&&v38s(o.pcap)){o.cap=v38s(o.pcap);save();v40CkFill();}return;} /*V40B-CKCAP*/
   if(a==='cam'){v40Ask(t,true);return;}if(a==='pick'){v40Ask(t,false);return;}if(a==='view'){v40Open(t,false);return;}
   if(t.kind!=='part')return;const ph=v40Ph(f);if(!ph)return;const i=ph.part.findIndex(q=>q.id===t.id);if(i<0)return;
   if(a==='up'&&i>0){[ph.part[i-1],ph.part[i]]=[ph.part[i],ph.part[i-1]];save();v40PartDraw();}
   else if(a==='down'&&i<ph.part.length-1){[ph.part[i+1],ph.part[i]]=[ph.part[i],ph.part[i+1]];save();v40PartDraw();}
   else if(a==='rm'){const q=ph.part[i];if((q.pid||q.ppid)&&!await confirmBox('부위별 사진 삭제',`"${v38s(q.cap)||'내용 없는 칸'}"의 사진${q.pid&&q.ppid?'(금회·전회)':''}과 내용을 지워요. 되돌릴 수 없어요.`,'삭제'))return;
     const j=ph.part.indexOf(q);if(j<0)return;ph.part.splice(j,1);v40Drop(q.pid);v40Drop(q.ppid);v40Tidy(f);save();v40PartDraw();}});
-$('#v34Pop').addEventListener('input',e=>{const el=e.target;if(!el.dataset||!('v40cap' in el.dataset))return;const f=F(),o=v40Ref(f,v40Target(el));if(!o)return;o.cap=el.value;save();});
+$('#v34Pop').addEventListener('input',e=>{const el=e.target;if(!el.dataset||!('v40cap' in el.dataset))return;const f=F(),o=v40Ref(f,v40Target(el));if(!o)return;o.cap=el.value;if(!o.id&&!el.value)delete o.cap;save();const pb=el.parentNode.querySelector('.v40pcb');if(pb)pb.hidden=!!el.value.trim();}); /*V40B-CKCAP: 체크리스트 칸은 빈 글을 남기지 않는다*/
+for(const ev of ['input','change'])$('#v34Pop').addEventListener(ev,e=>{const el=e.target;if(!el.dataset||el.dataset.ck!=='op')return;const tr=el.closest('tr[data-i]'),f=F();if(!tr||!f)return;const n=+tr.dataset.i+1; /*V40B-CKCAP: 의견을 고치면 흐린 글도 따라간다*/
+  setTimeout(()=>{const ph=v40CkPh(v40CkFb(f,n));document.querySelectorAll(`#v34Body [data-v40s^="ck:${n}:"] .v40cc`).forEach(i=>{i.placeholder=ph;});},0);});
 $('#v40Cam').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';v40Put(fs);});
 $('#v40Pick').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';v40Put(fs);});
 for(const id of ['v40Imp','v40Dir'])$('#'+id).addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';v40ImportPick(fs,V40.mode||'cur');});
 $('#v40View').addEventListener('click',async e=>{const b=e.target.closest('[data-v40v]');if(!b)return;const f=F(),w=V40.view;if(!f||!w){v40Close();return;}const a=b.dataset.v40v,o=v40Ref(f,w.t);
   if(a==='close'){v40Close();return;}if(a==='other'){v40Open(w.t,!w.prev);return;}
   if(a==='cam'||a==='pick'){const t=w.t;v40Close();v40Ask(t,a==='cam');return;}
-  if(a==='del'&&o){const k=w.prev?'ppid':'pid';v40Drop(o[k]);delete o[k];v40Close();v40Tidy(f);save();v40Redraw();toast(w.prev?'전회 사진을 뺐어요':'금회 사진을 뺐어요');}});
+  if(a==='del'&&o){const k=w.prev?'ppid':'pid';v40Drop(o[k]);delete o[k];if(!o.id){if(w.prev)delete o.pcap;else delete o.cap;} /*V40B-CKCAP*/v40Close();v40Tidy(f);save();v40Redraw();toast(w.prev?'전회 사진을 뺐어요':'금회 사진을 뺐어요');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#v40View').hidden&&$('#modal').hidden){v40Close();e.stopImmediatePropagation();e.preventDefault();}},true); // 사진 보기가 떠 있으면 그것만 닫는다
 /*V40-END*/
 /* ---------- init ---------- */
