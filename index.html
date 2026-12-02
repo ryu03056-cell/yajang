@@ -2095,8 +2095,9 @@ function v31Go(did,defId){const f=F(),d=f&&f.drawings.find(x=>x.id===did);if(!d)
 document.addEventListener('click',e=>{const p=$('#v31Pop');if(p&&e.target===p)p.hidden=true;}); // 검사 화면 바깥(어두운 곳)을 누르면 닫힘
 /*V31-END*/
 /*V35-START: 화면 정리(V35-UI는 스타일만), 바로 저장(V35-SAVE), Esc(V35-ESC), 업데이트 안내(V35-NEWS), 파일 끌어다 놓기(V35-DROP). 저장 값은 바뀌지 않는다*/
-const V35={dirty:false},V35_VER='v40c'; /*V40C: 버전 표시*/
+const V35={dirty:false},V35_VER='v40d'; /*V40D: 버전 표시*/
 const V35_NEWS=[
+ {v:'v40d',d:'2026-12-02',items:['빈 양식을 저장소(앱과 같은 자리)에 두면 문서 작성 > 보고서 출력을 열 때 저절로 받아 와요. 한 번 받으면 인터넷 없이도 돼요','저장소의 양식이 바뀌면 \"새 양식 받기\"가 보여요. 직접 불러온 양식은 건드리지 않아요']},
  {v:'v40c',d:'2026-12-01',items:['엑셀이 들어 있는 건물 폴더를 넣으면 엑셀 사진첩 시트에 적힌 파일 이름·차례·내용대로 부위별 사진과 체크리스트 사진을 가져와요','문서 작성 > 보고서 출력에 \"폴더째 가져오기 (엑셀 + 사진)\" 단추가 생겼어요. 전회 엑셀이면 전회 사진과 전회 내용으로 들어가요','부위별 현황의 전회·금회 사진 가져오기와 과업 만들기의 건물 폴더도 같은 방식으로 읽어요']},
  {v:'v40b',d:'2026-12-01',items:['체크리스트 사진마다 내용을 적는 칸이 생겼어요. 보고서에서 사진 아래 글이 돼요. 비우면 무엇이 들어가는지 흐린 글로 보여요','전회 보고서의 사진 내용이 금회 사진 아래에 들어가던 것을 고쳤어요','다음 회차를 시작하면 적은 내용은 \"전회 내용\"으로 넘어가고, 한 번 눌러 다시 넣을 수 있어요']},
  {v:'v40',d:'2026-12-01',items:['문서 작성에 \"부위별 현황\" 탭이 생겼어요. 현장에서 찍고 내용을 적으면 보고서의 부위별 사진에 그대로 들어가요','체크리스트 줄마다 사진 1·사진 2를 넣어요. 전회 사진은 흐리게 보이고, 금회 사진을 넣으면 보고서에는 금회 사진이 들어가요','다음 회차를 시작하면 금회 사진이 전회 사진으로 넘어가요. 전회 건물 폴더에서 가져올 수도 있어요','문서용 사진도 백업에 들어가요']},
@@ -2441,7 +2442,7 @@ function v37Tab(k){const f=F();if(!f)return;V37.tab=k;
   document.querySelectorAll('#v37Tabs [data-v37tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v37tab===k?'true':'false'));
   $('#v34Body').hidden=k!=='ck';$('#v37Body').hidden=k==='ck';
   document.querySelector('#v34Pop [data-act="v34copy"]').hidden=k!=='ck';const cp=$('#v37Copy');cp.hidden=k==='ck'||k==='out'||k==='part'; /*V38: 출력 탭에는 복사 단추가 없다*/cp.textContent=k==='sum'?'엑셀에 붙여 넣기용 복사':'전체 복사';
-  if(k==='ck'){$('#v37Body').innerHTML='';v34Sync();v40CkFill();}else if(k==='part')v40PartDraw(); /*V40-DPH*/else if(k==='sum')v37SumDraw();else if(k==='out'){$('#v37Body').innerHTML='';v38Tpl().then(v38Draw);} /*V38-WORD*/else v37ConDraw();}
+  if(k==='ck'){$('#v37Body').innerHTML='';v34Sync();v40CkFill();}else if(k==='part')v40PartDraw(); /*V40-DPH*/else if(k==='sum')v37SumDraw();else if(k==='out'){$('#v37Body').innerHTML='';v38Tpl().then(v38Draw).then(v40dAuto);} /*V40D-TPLNET*/ /*V38-WORD*/else v37ConDraw();}
 function v37SumDraw(){const f=F(),n=v37SumNow(f),rows=n.rows;
   const tr=(i)=>`<tr data-i="${i}">${i%5===0?`<th class="grp" rowspan="5" scope="rowgroup">${i<5?'구조체<small>(천장 보, 기둥, 슬래브)</small>':'비구조체<small>(비내력벽, 마감재, 바닥 등)</small>'}</th>`:''}
     <td class="in"><input data-sm="t" autocomplete="off" aria-label="${i<5?'구조체':'비구조체'} ${i%5+1}번째 줄 결함종류"></td><td class="in"><input data-sm="m" list="v37dlM" autocomplete="off" aria-label="${i<5?'구조체':'비구조체'} ${i%5+1}번째 줄 보수방법"></td></tr>`;
@@ -2874,9 +2875,9 @@ function v38Draw(){const f=F(),b=$('#v37Body');if(!f||!b||V37.tab!=='out')return
   b.innerHTML=`<div class="v34paper v38"><h3>워드 보고서 출력</h3>
   <p class="v38lead">회사 빈 양식에 이 시설물의 값과 사진을 넣어 본문 한 권(.docx)을 만듭니다. 값이 없는 자리는 <b>[확인필요: 이름]</b>으로 남습니다.</p>
   <h4>1. 빈 양식</h4>
-  <div class="v38row"><div class="v38st ${tp?(tp.bad&&tp.bad.length?'bad':'ok'):'no'}" id="v38TplSt">${tp?`${esc(tp.name)} · ${tp.bad&&tp.bad.length?'모양이 달라요':'표 107개 확인'}`:'아직 불러오지 않았어요'}</div>
-    <button class="btn" data-v38="tpl">${tp?'다른 양식 불러오기':'빈 양식 불러오기'}</button><input type="file" id="v38TplIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div>
-  <p class="v38hint">회사의 <b>_빈워드.docx</b>를 고르세요. 이 기기에만 저장되고 백업 파일에는 들어가지 않습니다.</p>
+  <div class="v38row"><div class="v38st ${tp?(tp.bad&&tp.bad.length?'bad':'ok'):'no'}" id="v38TplSt">${tp?`${esc(tp.name)} · ${tp.bad&&tp.bad.length?'모양이 달라요':'표 107개 확인'}${tp.net?' · 받은 날 '+esc(String(tp.at).slice(0,10)):''}`:'아직 불러오지 않았어요'}</div>
+    <button class="btn" data-v38="tpl">${tp?'다른 양식 불러오기':'빈 양식 불러오기'}</button>${V40D.has?`<button class="btn" data-v38="tplnet">${tp&&tp.net?(V40D.newer?'새 양식 받기':'양식 다시 받기'):'저장소 양식 받기'}</button>`:''}<input type="file" id="v38TplIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div>
+  <p class="v38hint">회사의 <b>_빈워드.docx</b>를 고르세요. 이 기기에만 저장되고 백업 파일에는 들어가지 않습니다.${V40D.has?' 저장소(앱과 같은 자리의 tpl/blank.docx)에 양식이 있어서, 기기에 양식이 없으면 이 탭을 열 때 저절로 받아 옵니다.':''}</p>${V40D.newer?'<p class="v38hint" id="v40dNew"><b>저장소의 양식이 바뀌었어요.</b> "새 양식 받기"를 누르면 이 기기의 양식을 바꿉니다.</p>':''}<!--V40D-TPLNET-->
   <div class="v38row"><div class="v38st ${rp.xl||rp.xp?'ok':'no'}" id="v38XlSt">${[rp.xl?`금회 엑셀: ${esc(rp.xlFile?rp.xlFile.name+(rp.xlFile.seq?' ('+rp.xlFile.seq+')':''):'불러오기에서 읽음')}`:'',rp.xp?`전회 엑셀: ${esc(rp.xpFile?rp.xpFile.name+(rp.xpFile.seq?' ('+rp.xpFile.seq+')':''):'')}`:''].filter(Boolean).join(' · ')||'회사 엑셀에서 가져온 값이 없어요'}</div>
     <button class="btn" data-v38="xl">회사 엑셀에서 값 가져오기</button><button class="btn" data-v38="xldir">폴더째 가져오기 (엑셀 + 사진)</button>${V38.xlBuf?`<button class="btn" data-v38="xlflip">${V38.xlMode==='prev'?'금회':'전회'} 엑셀로 바꿔 읽기</button>`:''}${rp.xl||rp.xp?`<button class="btn" data-v38="xlclr">엑셀 값 비우기</button>`:''}<input type="file" id="v38XlIn" accept=".xlsm,.xlsx" hidden></div><!--V38C-->
   <p class="v38hint">금회 엑셀이든 전회(전차) 엑셀이든 넣으면 회차를 보고 가립니다. 전회 엑셀이면 건물 값·기술자 명단·점검표와 전차점검 (1)(2)·전차 등급·점수를 가져오고, 용역명·점검기간·금액은 "전회: …"로만 보여 줍니다. 직접 넣은 값은 덮어쓰지 않습니다. 결함과 체크리스트는 여기서 가져오지 않습니다(작업 띠의 불러오기).</p>
@@ -4675,6 +4676,24 @@ $('#v40View').addEventListener('click',async e=>{const b=e.target.closest('[data
   if(a==='del'&&o){const k=w.prev?'ppid':'pid';v40Drop(o[k]);delete o[k];if(!o.id){if(w.prev)delete o.pcap;else delete o.cap;} /*V40B-CKCAP*/v40Close();v40Tidy(f);save();v40Redraw();toast(w.prev?'전회 사진을 뺐어요':'금회 사진을 뺐어요');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#v40View').hidden&&$('#modal').hidden){v40Close();e.stopImmediatePropagation();e.preventDefault();}},true); // 사진 보기가 떠 있으면 그것만 닫는다
 /*V40-END*/
+/*V40D-TPLNET: 빈 양식을 저장소(앱과 같은 자리의 tpl/blank.docx)에서 받아 온다. 파일이 없거나 앱을 파일로 열었으면 아무 일도 하지 않는다*/
+const V40D={url:'tpl/blank.docx',tried:false,has:false,newer:false};
+const v40dOk=()=>/^https?:$/.test(location.protocol);
+const v40dSig=h=>{const e=String(h.get('etag')||'').replace(/^W\//,'').replace(/"/g,'').replace(/-gzip$/,'');return e||[h.get('last-modified')||'',h.get('content-length')||''].join('|');}; // 저장소 파일의 판
+async function v40dHead(){if(!v40dOk())return null;try{const r=await fetch(V40D.url,{method:'HEAD',cache:'no-store'});return r.ok?v40dSig(r.headers):null;}catch(e){return null;}}
+async function v40dFetch(quiet){if(!v40dOk()){if(!quiet)toast('앱을 파일로 열었을 때는 받을 수 없어요. 빈 양식 불러오기를 쓰세요');return false;}
+  try{const r=await fetch(V40D.url,{cache:'no-store'});if(!r.ok){V40D.has=false;if(!quiet)toast(r.status===404?'저장소에 빈 양식이 없어요. 빈 양식 불러오기로 넣으세요':`빈 양식을 받지 못했어요 (${r.status})`);return false;}
+    const buf=await r.arrayBuffer(),z=await v38Open(buf),bad=v38Check(z.tbls);
+    V38.tpl={buf,name:'저장소 양식',at:new Date().toISOString(),bad,net:{sig:v40dSig(r.headers),size:buf.byteLength}};V38.tplAsked=true;V40D.has=true;V40D.newer=false;
+    if(DB.db){try{await DB.set('v38:tpl',V38.tpl);}catch(e){console.error(e);if(!quiet)toast('양식을 이 기기에 저장하지 못했어요. 이번 화면에서만 씁니다');return true;}}
+    if(!quiet)toast(bad.length?'저장소 양식의 모양이 달라요. 아래 내용을 확인하세요':'저장소의 빈 양식을 받았어요');return true;}
+  catch(e){console.error(e);if(!quiet)toast('빈 양식을 받지 못했어요. 인터넷 연결과 파일을 확인하세요');return false;}}
+/* 보고서 출력 탭을 처음 열 때 한 번: 저장소에 양식이 있는지 보고, 기기에 양식이 없으면 받는다 */
+async function v40dAuto(){if(V40D.tried||!v40dOk())return;V40D.tried=true;const sig=await v40dHead();V40D.has=sig!=null;if(!V40D.has)return;
+  if(!V38.tpl){if(await v40dFetch(true))toast('저장소의 빈 양식을 받아 왔어요');}else if(V38.tpl.net&&V38.tpl.net.sig!==sig)V40D.newer=true;
+  if($('#v38TplSt'))v38Draw();}
+$('#v34Pop').addEventListener('click',e=>{const b=e.target.closest('[data-v38=tplnet]');if(!b||b.disabled)return;b.disabled=true;v40dFetch(false).then(()=>{if($('#v38TplSt'))v38Draw();});});
+
 /* ---------- init ---------- */
 (async function init(){
   await DB.open();

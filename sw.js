@@ -1,6 +1,6 @@
 // 야장 결함 마킹 - 오프라인 캐시
 // 앱을 업데이트하면 아래 버전 이름을 바꿔 주세요 (예: yajang-v28-ipad-2)
-const CACHE = 'yajang-v40c-ipad-1'; // IPAD-V37-PWA: v37 앱 (pwa/는 yajang-v10)
+const CACHE = 'yajang-v40d-ipad-1'; // IPAD-V37-PWA: v37 앱 (pwa/는 yajang-v10)
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
@@ -15,6 +15,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (new URL(req.url).pathname.includes('/tpl/')) return; // V40D-TPLNET: 빈 양식은 캐시하지 않는다(앱이 받아서 기기 저장소에 따로 둔다. 캐시하면 바뀐 양식을 못 본다)
   if (req.mode === 'navigate') {
     // 화면(index.html)은 인터넷이 되면 최신 버전, 안 되면 저장된 버전
     e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return r; })
