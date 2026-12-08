@@ -1391,7 +1391,7 @@ function snapSeg(anchor,p,prevDir){
 function pushUndo(d){undoStack.push({did:d.id,defs:JSON.stringify(d.defects)});if(undoStack.length>80)undoStack.shift();}
 function undo(){
   const u=undoStack.pop();if(!u){toast('되돌릴 작업이 없어요');return;}
-  let keep=false;for(const f of S.facilities)for(const d of f.drawings)if(d.id===u.did){d.defects=JSON.parse(u.defs);S.curF=f.id;S.curD=d.id;keep=d.defects.some(x=>x.id===sel);}
+  let keep=false;for(const f of S.facilities)for(const d of f.drawings)if(d.id===u.did){d.defects=JSON.parse(u.defs);if(u.orph!==undefined){const o=JSON.parse(u.orph);if(o)f.xlOrphans=o;else delete f.xlOrphans;} /*V40E-RENUM*/S.curF=f.id;S.curD=d.id;keep=d.defects.some(x=>x.id===sel);}
   if(!keep)sel=null;save();renderAll(); /*V27-EDIT: 되돌린 뒤에도 그 결함이 있으면 선택 그대로(이어서 고치기)*/
 }
 function placeLineLabel(def,L){
@@ -1624,7 +1624,9 @@ document.addEventListener('click',async e=>{
       save();renderPanel();v29Close();toast('사진을 뺐어요. 되돌리기로 복구할 수 있어요');break;}
     case 'photozip':pop.hidden=true;v29Zip();break;
     case 'close':sel=null;bendId=null;renderOverlay();renderPanel();break;
-    case 'deldef':{const def=selDef();if(!def)return;pushUndo(d);d.defects=d.defects.filter(x=>x!==def);sel=null;save();renderOverlay();renderPanel();toast(`${def.no}번을 삭제했어요. 되돌리기로 복구할 수 있어요`);break;}
+    case 'deldef':{const def=selDef();if(!def)return;pushUndo(d);{const f0=F();undoStack[undoStack.length-1].orph=JSON.stringify((f0&&f0.xlOrphans)||null);} /*V40E-RENUM: 위치 없는 번호도 되돌릴 수 있게*/
+      d.defects=d.defects.filter(x=>x!==def);sel=null;const mv=v40eClose(F(),d,def.no);save();renderOverlay();renderPanel();
+      toast(mv?`${def.no}번을 삭제하고 뒤 번호 ${mv}개를 하나씩 당겼어요. 되돌리기로 복구할 수 있어요`:`${def.no}번을 삭제했어요. 되돌리기로 복구할 수 있어요`);break;}
     case 'kind':d.kind=a.dataset.v;save();renderPanel();break;
     case 'scale':setTool('scale');break;
     case 'renumber':pushUndo(d);renumberByPosition(d);save();renderOverlay();renderPanel();toast('위에서 아래, 왼쪽에서 오른쪽 순으로 번호를 정리했어요');break;
@@ -2095,8 +2097,9 @@ function v31Go(did,defId){const f=F(),d=f&&f.drawings.find(x=>x.id===did);if(!d)
 document.addEventListener('click',e=>{const p=$('#v31Pop');if(p&&e.target===p)p.hidden=true;}); // 검사 화면 바깥(어두운 곳)을 누르면 닫힘
 /*V31-END*/
 /*V35-START: 화면 정리(V35-UI는 스타일만), 바로 저장(V35-SAVE), Esc(V35-ESC), 업데이트 안내(V35-NEWS), 파일 끌어다 놓기(V35-DROP). 저장 값은 바뀌지 않는다*/
-const V35={dirty:false},V35_VER='v40d'; /*V40D: 버전 표시*/
+const V35={dirty:false},V35_VER='v40e'; /*V40E: 버전 표시*/
 const V35_NEWS=[
+ {v:'v40e',d:'2026-12-08',items:['결함을 지우면 그 층의 뒤 번호가 하나씩 당겨져요. 사진과 전회 번호는 결함을 따라가요','한 번호에 위치가 여러 개면 마지막 위치를 지울 때 당겨져요. 되돌리기로 복구할 수 있어요']},
  {v:'v40d',d:'2026-12-02',items:['빈 양식을 저장소(앱과 같은 자리)에 두면 문서 작성 > 보고서 출력을 열 때 저절로 받아 와요. 한 번 받으면 인터넷 없이도 돼요','저장소의 양식이 바뀌면 \"새 양식 받기\"가 보여요. 직접 불러온 양식은 건드리지 않아요']},
  {v:'v40c',d:'2026-12-01',items:['엑셀이 들어 있는 건물 폴더를 넣으면 엑셀 사진첩 시트에 적힌 파일 이름·차례·내용대로 부위별 사진과 체크리스트 사진을 가져와요','문서 작성 > 보고서 출력에 \"폴더째 가져오기 (엑셀 + 사진)\" 단추가 생겼어요. 전회 엑셀이면 전회 사진과 전회 내용으로 들어가요','부위별 현황의 전회·금회 사진 가져오기와 과업 만들기의 건물 폴더도 같은 방식으로 읽어요']},
  {v:'v40b',d:'2026-12-01',items:['체크리스트 사진마다 내용을 적는 칸이 생겼어요. 보고서에서 사진 아래 글이 돼요. 비우면 무엇이 들어가는지 흐린 글로 보여요','전회 보고서의 사진 내용이 금회 사진 아래에 들어가던 것을 고쳤어요','다음 회차를 시작하면 적은 내용은 \"전회 내용\"으로 넘어가고, 한 번 눌러 다시 넣을 수 있어요']},
@@ -4693,6 +4696,13 @@ async function v40dAuto(){if(V40D.tried||!v40dOk())return;V40D.tried=true;const 
   if(!V38.tpl){if(await v40dFetch(true))toast('저장소의 빈 양식을 받아 왔어요');}else if(V38.tpl.net&&V38.tpl.net.sig!==sig)V40D.newer=true;
   if($('#v38TplSt'))v38Draw();}
 $('#v34Pop').addEventListener('click',e=>{const b=e.target.closest('[data-v38=tplnet]');if(!b||b.disabled)return;b.disabled=true;v40dFetch(false).then(()=>{if($('#v38TplSt'))v38Draw();});});
+
+/*V40E-RENUM: 번호 하나가 그 층에서 없어졌으면 그보다 큰 번호를 1씩 줄인다. 돌려주는 값 = 당긴 번호의 개수(0이면 당기지 않음)*/
+function v40eClose(f,d,no){no=+no;if(!(no>0)||d.defects.some(x=>+x.no===no))return 0; // 같은 번호의 다른 위치가 남아 있으면 그대로
+  const orph=((f&&f.xlOrphans)||[]).filter(o=>v24FindDrawing(f,o.floor)===d),num=o=>+v24NumCell(o.no)||0;if(orph.some(o=>num(o)===no))return 0; // 엑셀에만 있는 같은 번호가 남아 있어도 그대로
+  const moved=new Set();for(const x of d.defects)if(+x.no>no){moved.add(+x.no);x.no=+x.no-1;}
+  for(const o of orph){const n=num(o);if(n>no){moved.add(n);o.no=typeof o.no==='number'?n-1:String(n-1);}}
+  return moved.size;}
 
 /* ---------- init ---------- */
 (async function init(){
